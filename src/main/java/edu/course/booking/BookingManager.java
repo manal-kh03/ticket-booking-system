@@ -29,30 +29,13 @@ public class BookingManager {
     public BookingResult book(BookingRequest request)
             throws PaymentFailedException {
 
-        if (request == null) {
-            throw new IllegalArgumentException(
-                    "Booking request cannot be null");
-        }
+        validateRequest(request);
 
         if (eventRepository.isSoldOut(request.getEventId())) {
             return BookingResult.soldOut();
         }
 
-        int subtotalInCents = Math.multiplyExact(
-                request.getTicketQuantity(),
-                request.getPricePerTicketInCents());
-
-        int discountPercentage = request.isDiscountApplicable()
-                ? discountCalculator.calculateDiscount(
-                        request.getCustomerType(),
-                        request.getTotalOrdersInLastYear(),
-                        request.isSubscribedToNewsletter())
-                : 0;
-
-        int discountInCents = Math.toIntExact(
-                (long) subtotalInCents * discountPercentage / 100);
-
-        int finalAmountInCents = subtotalInCents - discountInCents;
+        int finalAmountInCents = calculateFinalAmount(request);
 
         String transactionId = processPayment(finalAmountInCents);
 
@@ -62,10 +45,46 @@ public class BookingManager {
                 finalAmountInCents);
 
         eventRepository.saveBooking(booking);
-
         notificationService.sendConfirmation(booking);
 
         return BookingResult.success(transactionId);
+    }
+
+    private void validateRequest(BookingRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException(
+                    "Booking request cannot be null");
+        }
+    }
+
+    private int calculateFinalAmount(BookingRequest request) {
+
+        int subtotalInCents = calculateSubtotal(request);
+
+        int discountPercentage = calculateDiscountPercentage(request);
+
+        int discountInCents = Math.toIntExact(
+                (long) subtotalInCents * discountPercentage / 100);
+
+        return subtotalInCents - discountInCents;
+    }
+
+    private int calculateSubtotal(BookingRequest request) {
+        return Math.multiplyExact(
+                request.getTicketQuantity(),
+                request.getPricePerTicketInCents());
+    }
+
+    private int calculateDiscountPercentage(BookingRequest request) {
+
+        if (!request.isDiscountApplicable()) {
+            return 0;
+        }
+
+        return discountCalculator.calculateDiscount(
+                request.getCustomerType(),
+                request.getTotalOrdersInLastYear(),
+                request.isSubscribedToNewsletter());
     }
 
     private String processPayment(int amountInCents)
