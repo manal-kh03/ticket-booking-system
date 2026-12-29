@@ -7,6 +7,7 @@ public class BookingManager {
     private final IPaymentGateway paymentGateway;
     private final INotificationService notificationService;
     private final IEventRepository eventRepository;
+    private final DiscountCalculator discountCalculator;
 
     public BookingManager(
             IPaymentGateway paymentGateway,
@@ -21,6 +22,8 @@ public class BookingManager {
 
         this.eventRepository = requireNonNull(
                 eventRepository, "Event repository cannot be null");
+
+        this.discountCalculator = new DiscountCalculator();
     }
 
     public BookingResult book(BookingRequest request)
@@ -35,13 +38,28 @@ public class BookingManager {
             return BookingResult.soldOut();
         }
 
-        int totalAmountInCents = Math.multiplyExact(
+        int subtotalInCents = Math.multiplyExact(
                 request.getTicketQuantity(),
                 request.getPricePerTicketInCents());
 
-        String transactionId = processPayment(totalAmountInCents);
+        int discountPercentage = request.isDiscountApplicable()
+                ? discountCalculator.calculateDiscount(
+                        request.getCustomerType(),
+                        request.getTotalOrdersInLastYear(),
+                        request.isSubscribedToNewsletter())
+                : 0;
 
-        Booking booking = new Booking(request, transactionId);
+        int discountInCents = Math.toIntExact(
+                (long) subtotalInCents * discountPercentage / 100);
+
+        int finalAmountInCents = subtotalInCents - discountInCents;
+
+        String transactionId = processPayment(finalAmountInCents);
+
+        Booking booking = new Booking(
+                request,
+                transactionId,
+                finalAmountInCents);
 
         eventRepository.saveBooking(booking);
 
