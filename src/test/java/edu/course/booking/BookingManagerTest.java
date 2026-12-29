@@ -301,4 +301,38 @@ void shouldRejectNullDependencies() {
             )
     );
 }
+@Test
+void shouldApplyDiscountBeforeProcessingPayment()
+        throws Exception {
+
+    // Arrange
+    BookingRequest request = new BookingRequest(
+            "C101",
+            "E201",
+            1,
+            505,
+            CustomerType.NEW,
+            0,
+            true
+    );
+
+    when(eventRepository.isSoldOut("E201"))
+            .thenReturn(false);
+
+    when(paymentGateway.processPayment(anyInt()))
+            .thenReturn("TXN-DISCOUNT-123");
+
+    // Act
+    BookingResult result = bookingManager.book(request);
+
+    // Assert
+    assertEquals(
+            BookingResult.Status.SUCCESS,
+            result.getStatus()
+    );
+
+    // 505 - (505 * 7 / 100) = 470 cents
+    verify(paymentGateway, times(1))
+            .processPayment(470);
+}
 }
