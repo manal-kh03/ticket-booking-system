@@ -10,6 +10,24 @@ public class Booking {
     private final String transactionId;
 
     public Booking(BookingRequest request, String transactionId) {
+    this(request, transactionId, calculateOriginalAmount(request));
+}
+
+private static int calculateOriginalAmount(BookingRequest request) {
+    if (request == null) {
+        throw new IllegalArgumentException(
+                "Booking request cannot be null");
+    }
+
+    return Math.multiplyExact(
+            request.getTicketQuantity(),
+            request.getPricePerTicketInCents());
+}
+
+    public Booking(
+            BookingRequest request,
+            String transactionId,
+            int finalAmountInCents) {
 
         if (request == null) {
             throw new IllegalArgumentException(
@@ -21,15 +39,17 @@ public class Booking {
                     "Transaction ID cannot be null or blank");
         }
 
+        if (finalAmountInCents < 0) {
+            throw new IllegalArgumentException(
+                    "Final amount cannot be negative");
+        }
+
         this.customerId = request.getCustomerId();
         this.eventId = request.getEventId();
         this.ticketQuantity = request.getTicketQuantity();
         this.pricePerTicketInCents =
                 request.getPricePerTicketInCents();
-
-        this.totalAmountInCents = Math.multiplyExact(
-                ticketQuantity, pricePerTicketInCents);
-
+        this.totalAmountInCents = finalAmountInCents;
         this.transactionId = transactionId;
     }
 
