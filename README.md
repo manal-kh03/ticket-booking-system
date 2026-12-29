@@ -1,21 +1,43 @@
 # Ticket Booking System – Software Testing Semester Project
 
-A Java-based Ticket Booking System developed as part of the Software Testing Semester Project. The project focuses on applying software testing principles, Test-Driven Development (TDD), dependency injection, and unit testing using JUnit 5 and Mockito.
-
 ## Project Overview
 
-The system implements the core booking workflow through a `BookingManager` service.
+A Java-based Ticket Booking System developed as part of the Software Testing Semester Project.
 
-The booking process includes:
+The project demonstrates software testing principles, Test-Driven Development (TDD), input space partitioning, pairwise testing, dependency injection, and unit testing using JUnit 5 and Mockito.
 
-1. Validating booking requests.
-2. Checking whether an event is sold out.
-3. Calculating the total booking amount.
-4. Processing payment through an injected payment gateway.
-5. Saving the booking after successful payment.
-6. Sending a booking confirmation notification.
+The system implements a booking workflow that validates booking requests, checks event availability, calculates booking discounts, processes payments, saves successful bookings, and sends confirmation notifications.
 
-The system uses interfaces for external dependencies, allowing them to be mocked during unit testing.
+## Milestone 2 – Discount Feature
+
+Milestone 2 introduces a customer discount calculation feature.
+
+The `DiscountCalculator` calculates discounts using:
+
+- Base discount: 5%.
+- Newsletter subscription bonus: 2%.
+- NEW customer bonus: 0%.
+- REGULAR customer bonus: 3%.
+- PREMIUM customer bonus: 5%.
+- Loyalty bonus for 10 or more orders: 5%.
+- Maximum discount: 15%.
+
+### Validation Rules
+
+- Customer type cannot be null.
+- Order count cannot be negative.
+- NEW customers cannot have 10 or more orders.
+- The final discount cannot exceed 15%.
+
+### Booking Payment Calculation
+
+The booking manager calculates the subtotal and applies the discount before processing payment.
+
+- Subtotal = Ticket quantity × Price per ticket.
+- Discount amount = Subtotal × Discount percentage ÷ 100.
+- Final amount = Subtotal − Discount amount.
+
+The payment gateway receives the final discounted amount.
 
 ## Technologies
 
@@ -28,13 +50,11 @@ The system uses interfaces for external dependencies, allowing them to be mocked
 
 ## Requirements
 
-Make sure the following tools are installed:
-
 - Java 17 or later
 - Maven 3.9 or later
 - Git
 
-Check your installation:
+Verify the installations:
 
 ```bash
 java -version
@@ -64,54 +84,46 @@ mvn clean test
 
 ## Test Coverage Report
 
-The project uses JaCoCo to generate a test coverage report.
+The project uses JaCoCo to measure code coverage.
 
-Run:
+Generate the report:
 
 ```bash
-mvn clean test jacoco:report
+mvn clean test
 ```
 
-Open the generated HTML report:
+Open the generated report:
 
 ```text
 target/site/jacoco/index.html
 ```
 
-## Project Structure
+### Latest Verified Results
+
+- Tests run: 49
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Instruction coverage: 100%
+- Branch coverage: 100%
+
+## Testing Strategy
+
+The project uses:
+
+- Input Space Partitioning (ISP).
+- Pairwise testing for feasible input combinations.
+- Focused invalid-input and boundary tests.
+- JUnit 5 parameterized tests.
+- Mockito mocks for external dependencies.
+- Verification of payment gateway interactions.
+
+The test suite covers booking validation, discount calculation, payment processing, booking creation, and booking workflow behavior.
+
+Detailed Milestone 2 test design is documented in:
 
 ```text
-ticket-booking-system/
-│
-├── src/
-│   ├── main/
-│   │   └── java/edu/course/
-│   │       ├── booking/
-│   │       │   ├── Booking.java
-│   │       │   ├── BookingManager.java
-│   │       │   ├── BookingRequest.java
-│   │       │   ├── BookingResult.java
-│   │       │   ├── IEventRepository.java
-│   │       │   ├── INotificationService.java
-│   │       │   ├── IPaymentGateway.java
-│   │       │   └── PaymentFailedException.java
-│   │       └── example/
-│   │
-│   └── test/
-│       └── java/edu/course/
-│           ├── booking/
-│           │   ├── BookingManagerTest.java
-│           │   └── BookingRequestTest.java
-│           └── example/
-│
-├── docs/
-│   ├── guides/
-│   └── templates/
-│
-├── scripts/
-├── pom.xml
-├── PROJECT_SPECIFICATION.md
-└── README.md
+docs/milestone-2-test-design.md
 ```
 
 ## Main Components
@@ -121,25 +133,12 @@ ticket-booking-system/
 | `BookingRequest` | Stores booking information and validates request data. |
 | `Booking` | Represents a successfully processed booking. |
 | `BookingResult` | Represents the outcome of a booking operation. |
-| `BookingManager` | Coordinates the booking workflow. |
+| `BookingManager` | Coordinates booking and discounted payment processing. |
+| `DiscountCalculator` | Calculates customer discounts. |
+| `CustomerType` | Defines NEW, REGULAR, and PREMIUM customer types. |
 | `IPaymentGateway` | Defines the payment processing contract. |
-| `IEventRepository` | Defines event availability checking and booking storage. |
+| `IEventRepository` | Defines event availability and booking storage. |
 | `INotificationService` | Defines the booking confirmation contract. |
-| `PaymentFailedException` | Represents payment processing failures. |
-
-## Testing
-
-The project includes unit tests covering:
-
-- Successful booking workflow.
-- Invalid booking requests.
-- Sold-out events.
-- Payment failures.
-- Null dependency validation.
-
-JUnit 5 is used for test execution and parameterized tests. Mockito is used to mock dependencies and verify interactions between components.
-
-Tests verify both expected results and the interactions that should or should not occur during each scenario.
 
 ## Development Practices
 
@@ -152,9 +151,7 @@ The project applies:
 - Test-Driven Development where supported by the documented Git history.
 - Version control using Git and GitHub.
 
-## Project Scope
-
-This milestone focuses on the core booking workflow and its unit tests.
+## Project Scope and Limitations
 
 The project does not include:
 
@@ -163,22 +160,24 @@ The project does not include:
 - REST API.
 - Real payment gateway integration.
 - Real email or SMS notification integration.
-- Deployment or production infrastructure.
+- Production deployment infrastructure.
 
 External services are represented by interfaces and mocked during testing.
 
 ## Team Workflow
 
 - Team members contribute using their own GitHub accounts.
-- Changes are committed and pushed to the shared project branch.
+- Changes are committed and pushed to the shared repository.
 - Tests should be executed before pushing changes.
-- The team contribution matrix and project report document the actual work completed by each member.
+- The team contribution matrix and final project report document actual contributions.
 
 ## AI Usage and Academic Integrity
 
-AI-assisted work must be reviewed, understood, and verified by the team. Any material AI assistance must be disclosed according to the project specification.
+AI-assisted work must be reviewed, understood, and verified by the team.
 
-The Git history must reflect genuine development work and must not be altered to simulate testing stages or contributions.
+Material AI assistance must be disclosed according to the project specification.
+
+Git history must reflect genuine development work and must not be altered to simulate testing stages or contributions.
 
 ## Repository
 
