@@ -70,4 +70,33 @@ class BookingTest {
                 () -> new Booking(request, "   ")
         );
     }
+    @Test
+void shouldRejectNullRequestInFinalAmountConstructor() {
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> new Booking(
+                    null,
+                    "TXN-123",
+                    1000
+            )
+    );
+}
+@Test
+void shouldRejectNegativeFinalAmount() {
+    BookingRequest request = new BookingRequest(
+            "C101",
+            "E201",
+            2,
+            2500
+    );
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> new Booking(
+                    request,
+                    "TXN-123",
+                    -100
+            )
+    );
+}
 }

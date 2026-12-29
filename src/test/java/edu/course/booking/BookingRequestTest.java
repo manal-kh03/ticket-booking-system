@@ -78,4 +78,85 @@ class BookingRequestTest {
 
         assertEquals(5, request.getTicketQuantity());
     }
+    
+    @Test
+    void shouldRejectNullCustomerType() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new BookingRequest(
+                        "C101",
+                        "E201",
+                        2,
+                        2500,
+                        null,
+                        0,
+                        true
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectNegativeOrderCount() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new BookingRequest(
+                        "C101",
+                        "E201",
+                        2,
+                        2500,
+                        CustomerType.REGULAR,
+                        -1,
+                        true
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectNewCustomerWithTenOrMoreOrders() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new BookingRequest(
+                        "C101",
+                        "E201",
+                        2,
+                        2500,
+                        CustomerType.NEW,
+                        10,
+                        true
+                )
+        );
+    }
+
+    @Test
+    void shouldAcceptValidDiscountCustomerInformation() {
+        BookingRequest request = new BookingRequest(
+                "C101",
+                "E201",
+                2,
+                2500,
+                CustomerType.NEW,
+                0,
+                true
+        );
+
+        assertEquals(CustomerType.NEW, request.getCustomerType());
+        assertEquals(0, request.getTotalOrdersInLastYear());
+        assertTrue(request.isSubscribedToNewsletter());
+        assertTrue(request.isDiscountApplicable());
+    }
+@Test
+void shouldAcceptRegularCustomerWithTenOrMoreOrders() {
+    BookingRequest request = new BookingRequest(
+            "C101",
+            "E201",
+            2,
+            2500,
+            CustomerType.REGULAR,
+            10,
+            true
+    );
+
+    assertEquals(CustomerType.REGULAR, request.getCustomerType());
+    assertEquals(10, request.getTotalOrdersInLastYear());
+}
 }
